@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1026">
+  <title>みんなで早押しクイズ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" data-i18n="app.title">みんなで早押しクイズ</div>
+    <button id="lang-toggle" class="lang-toggle" type="button" data-i18n="lang.toggle">EN</button>
+  </header>
+
+  <main id="app">
+
+    <!-- ===== Entry ===== -->
+    <section id="view-entry" class="view active">
+      <p class="tagline" data-i18n="app.tagline">同じWi-Fiの端末で、いっせいに早押し。</p>
+
+      <label class="field-label" data-i18n="entry.name">ニックネーム</label>
+      <input id="name-input" class="text-input" type="text" maxlength="24" data-i18n-ph="entry.name.ph">
+
+      <div class="role-switch" role="tablist">
+        <button id="role-owner" class="role-btn active" type="button" data-i18n="entry.role.owner">オーナー（主催）</button>
+        <button id="role-member" class="role-btn" type="button" data-i18n="entry.role.member">メンバー（参加）</button>
+      </div>
+
+      <!-- Owner block -->
+      <div id="owner-block">
+        <p class="hint" data-i18n="entry.owner.hint"></p>
+
+        <div class="editor">
+          <div class="editor-head">
+            <span class="editor-title" data-i18n="editor.title">問題をつくる（最大10問）</span>
+            <span id="editor-count" class="editor-count"></span>
+          </div>
+          <div class="editor-actions">
+            <button id="load-sample" class="btn ghost" type="button" data-i18n="editor.loadSample">サンプルを読み込む</button>
+            <label class="btn ghost file-btn">
+              <span data-i18n="editor.upload">JSONを読み込む</span>
+              <input id="upload-json" type="file" accept="application/json,.json" hidden>
+            </label>
+          </div>
+          <div id="questions-list"></div>
+          <button id="add-question" class="btn ghost full" type="button" data-i18n="editor.add">＋ 問題を追加</button>
+        </div>
+
+        <button id="create-room" class="btn primary full" type="button" data-i18n="entry.create">ルームを作成</button>
+      </div>
+
+      <!-- Member block -->
+      <div id="member-block" hidden>
+        <p class="hint" data-i18n="entry.member.hint"></p>
+        <label class="field-label" data-i18n="entry.code">ルームコード</label>
+        <input id="code-input" class="text-input code-field" type="text" maxlength="6" autocapitalize="characters" data-i18n-ph="entry.code.ph">
+        <button id="join-room" class="btn primary full" type="button" data-i18n="entry.join">参加する</button>
+      </div>
+
+      <p id="entry-error" class="error-msg" hidden></p>
+    </section>
+
+    <!-- ===== Lobby ===== -->
+    <section id="view-lobby" class="view">
+      <div class="code-card">
+        <div class="code-card-label" data-i18n="lobby.code">ルームコード</div>
+        <div id="lobby-code" class="code-card-value">----</div>
+        <div class="code-card-share" data-i18n="lobby.share"></div>
+      </div>
+
+      <div id="access-info" class="access-info" hidden>
+        <div class="access-title" data-i18n="lobby.access.title">参加用アドレス（同じWi-Fiで開く）</div>
+        <ul id="access-urls" class="access-urls"></ul>
+        <div class="access-hint" data-i18n="lobby.access.hint"></div>
+      </div>
+
+      <div class="players-head" data-i18n="lobby.players">参加者</div>
+      <ul id="players-list" class="players-list"></ul>
+
+      <!-- Owner controls -->
+      <div id="owner-controls">
+        <p class="hint center" data-i18n="lobby.ownerNote"></p>
+        <p id="start-hint" class="hint center"></p>
+        <button id="start-game" class="btn primary full" type="button" data-i18n="lobby.start" disabled>ゲーム開始</button>
+      </div>
+
+      <!-- Member waiting -->
+      <div id="member-waiting" hidden>
+        <div class="waiting-box">
+          <div class="spinner"></div>
+          <div id="owner-activity" class="owner-activity"></div>
+          <div class="waiting-sub" data-i18n="lobby.waitingForOwner"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Question ===== -->
+    <section id="view-question" class="view">
+      <div class="q-top">
+        <span id="q-progress" class="q-progress"></span>
+        <span id="q-answered-count" class="q-answered-count"></span>
+      </div>
+      <div class="timebar"><div id="timebar-fill" class="timebar-fill"></div></div>
+
+      <div id="q-text" class="q-text"></div>
+      <div id="host-banner" class="host-banner" hidden>
+        <span class="host-emoji">🎤</span>
+        <span data-i18n="q.host">あなたは出題者です（回答なし）</span>
+      </div>
+      <div id="choices" class="choices"></div>
+
+      <div id="answered-overlay" class="answered-overlay" hidden>
+        <div class="answered-emoji">✋</div>
+        <div class="answered-main" data-i18n="q.answered">回答しました</div>
+        <div class="answered-sub" data-i18n="q.waitingOthers"></div>
+      </div>
+    </section>
+
+    <!-- ===== Result ===== -->
+    <section id="view-result" class="view">
+      <h2 class="result-title" data-i18n="result.title">結果発表</h2>
+      <ol id="ranking" class="ranking"></ol>
+      <button id="show-answers" class="btn ghost full" type="button" data-i18n="result.showAnswers" hidden>回答を見る</button>
+      <div id="answers-panel" class="answers-panel" hidden></div>
+      <button id="back-start" class="btn primary full" type="button" data-i18n="result.back">最初の画面に戻る</button>
+    </section>
+
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

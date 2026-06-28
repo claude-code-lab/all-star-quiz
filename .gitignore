@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Local uploads / generated data (the app keeps state in memory only)
+web/uploads/
+*.local.json
+
+# Editor / tooling
+.aider*
